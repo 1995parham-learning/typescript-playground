@@ -6,32 +6,21 @@ enum Access {
   Delete = 1 << 3,
 }
 
-type ScopeConstructor = new (access: Access) => Scope;
+interface AccessedControlRouter {
+  access(): Access;
+  name(): string;
+}
 
-abstract class Scope {
-  private static registry = new Map<string, ScopeConstructor>();
+type AccessedControlRouterFrom<T> = {
+  fromString(input: string): T;
+  new (...args: any[]): T;
+};
 
-  protected static readonly name: string = "none";
-
-  constructor(private access: Access = Access.None) {}
-
-  public toString(): string {
-    return `${this.constructor.name}:${this.access.toString(2)}`;
-  }
-
-  public static fromString(input: string): Scope | null {
-    let [scope, access] = input.split(":", 2);
-    let p = Number.parseInt(access || "0", 2);
-    let c = Scope.registry.get(scope || "none");
-    if (c) {
-      return new c(p as Access);
-    }
-    return null;
-  }
-
-  public static register(c: ScopeConstructor) {
-    Scope.registry.set(c.name, c);
-  }
+function parse<
+  T extends AccessedControlRouter,
+  Ctor extends AccessedControlRouterFrom<T>,
+>(ctor: Ctor, input: string): T {
+  return ctor.fromString(input);
 }
 
 /**
@@ -47,13 +36,14 @@ function hasPermission(
   return (scopeAccesses & requiredAccesses) === requiredAccesses;
 }
 
-class ScopeA extends Scope {
-  protected static readonly name: string = "A";
+class HealthzAccessedControlRouter implements AccessedControlRouter {
+  static fromString(input: string): HealthzAccessedControlRouter {
+    return new HealthzAccessedControlRouter();
+  }
+
+  constructor(private readonly access: Access) {}
+
+  getN() {
+    return this.n;
+  }
 }
-
-Scope.register(ScopeA);
-
-let a = new ScopeA(Access.Read).toString();
-console.log(a);
-let s = Scope.fromString(a);
-console.log(s);
