@@ -1,0 +1,10 @@
+# Directories for compiled files and dependencies
+/dist
+/node_modules
+
+# Files created by the editor or operating system
+.DS_Store
+.env
+.env.*
+npm-debug.log*
+yarn-debug.log*
